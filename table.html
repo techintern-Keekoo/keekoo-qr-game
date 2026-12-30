@@ -1063,11 +1063,12 @@ for(const id of ['gName','gPhone']){
  if(!card||!view||!hero)return;
  const bar=document.createElement('button');bar.type='button';bar.className='pull-bar';card.prepend(bar);
  const wide=matchMedia('(min-width:700px) and (orientation:landscape)'),calm=matchMedia('(prefers-reduced-motion:reduce)');
- let at=0,open=false,t=null,used=false,end=0;
+ let at=0,open=false,t=null,used=false,end=0,back=0;
  const room=()=>wide.matches?0:Math.max(0,view.offsetHeight-hero.offsetHeight-32);
  const put=y=>{at=y;L.classList.add('pull-move');L.style.setProperty('--pull',y+'px')};
  const say=()=>{bar.setAttribute('aria-expanded',String(open));bar.setAttribute('aria-label',open?'Show less of the photo':'Show more of the photo')};
- const go=o=>{open=o&&room()>0;say();clearTimeout(end);L.classList.add('pull-ease');put(open?room():0);end=setTimeout(()=>{L.classList.remove('pull-ease');if(!open)L.classList.remove('pull-move')},450)};
+ const go=o=>{open=o&&room()>0;say();clearTimeout(end);clearTimeout(back);if(open)back=setTimeout(()=>go(false),2200);   // tap or mouse wheel: goes up by itself
+  L.classList.add('pull-ease');put(open?room():0);end=setTimeout(()=>{L.classList.remove('pull-ease');if(!open)L.classList.remove('pull-move')},450)};
  say();
  bar.addEventListener('click',()=>{used=true;go(!open)});
  L.addEventListener('touchstart',e=>{t=e.touches.length===1&&room()?{x:e.touches[0].clientX,y:e.touches[0].clientY,from:at,on:0}:null},{passive:true});
@@ -1075,11 +1076,12 @@ for(const id of ['gName','gPhone']){
   if(!t)return;const dx=e.touches[0].clientX-t.x,dy=e.touches[0].clientY-t.y;
   if(!t.on){if(Math.abs(dy)<4&&Math.abs(dx)<4)return;
    if(Math.abs(dx)>Math.abs(dy)||!(open?dy<0||L.scrollTop<=0:dy>0&&L.scrollTop<=0)){t=null;return}   // normal page scroll
-   t.on=1;used=true;clearTimeout(end);L.classList.remove('pull-ease')}
+   t.on=1;used=true;clearTimeout(end);clearTimeout(back);L.classList.remove('pull-ease')}
   if(e.cancelable)e.preventDefault();
   const m=room(),y=t.from+dy;put(y<0?0:y>m?m+(y-m)*.12:y);
  },{passive:false});
- const up=()=>{if(t&&t.on)go(t.from?at>room()*.7:at>room()*.3);t=null};
+ // finger lifted = card goes up again (user, 30 Dec)
+ const up=()=>{if(t&&t.on)go(false);t=null};
  L.addEventListener('touchend',up);L.addEventListener('touchcancel',up);
  L.addEventListener('wheel',e=>{if(!room()||Math.abs(e.deltaY)<4)return;if(!open&&e.deltaY<0&&L.scrollTop<=0){used=true;go(true)}else if(open&&e.deltaY>0){e.preventDefault();go(false)}},{passive:false});
  L.addEventListener('focusin',e=>{if(e.target.matches('input')){used=true;if(open)go(false)}});   // typing: card back in place
