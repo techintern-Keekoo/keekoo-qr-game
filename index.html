@@ -378,13 +378,13 @@ body:not(.gx-menu) #offStrip{display:none!important}
 #login .gx-sub{display:block;margin:6px 0 0;font-style:normal;font-weight:600;font-size:15px;line-height:1.35;font-family:inherit;color:#fffaf1;text-shadow:0 2px 10px #000a}
 #login #gxPhoneF #gPhone{padding-left:86px}
 #login .gx-mailb,#login .gx-skip,#login #gSkip,#login #gRe{display:none!important}   /* testing: fixed OTP, so no resend, email or skip */
-#login.at-table .vista,#login.at-table .vista .view{background-color:#1d0f07}
+#login.at-table .vista,#login.at-table .vista .view{background-color:#0D1B2E}
 #login.at-table .vista .view{background-image:url(table-food.webp);background-position:50% 100%}
-#login.at-table .vista:after{background:linear-gradient(#1d0f07e0,#1d0f0799 29%,#1d0f0722 60%,#1d0f0711)}
-#login.at-table .gx-room{background:#1d0f07ba}
-#login.at-table .guest-heading,#login.at-table .gx-who b{color:#4a2412}
-#login.at-table #gGo,#login.at-table #gxWbGo{background:linear-gradient(110deg,#8a4620,#5a2a11)}
-#login.at-table .gx-fld:focus-within svg{color:#8a4620}
+#login.at-table .vista:after{background:linear-gradient(#0D1B2Ef0,#13243Bb8 30%,#13243B40 62%,#0D1B2E26)}
+#login.at-table .gx-room{background:#0D1B2Ec4}
+#login.at-table .guest-heading,#login.at-table .gx-who b{color:#0D1B2E}
+#login.at-table #gGo,#login.at-table #gxWbGo{background:linear-gradient(160deg,#0D1B2E,#1B3350)}
+#login.at-table .gx-fld:focus-within svg{color:#0D1B2E}
 @media(max-width:599px){
 /* the food stands on the card; pulling the card down brings the windows and lamps into view */
 #login.at-table .vista .view{translate:0 calc(var(--pull,0px) - var(--more) - 24px)}
@@ -400,6 +400,12 @@ body:not(.gx-menu) #offStrip{display:none!important}
 #login.at-room.pull-ease .vista .view{transition:background-size .42s cubic-bezier(.22,.9,.3,1)}
 }
 @media(max-width:699px),(orientation:portrait){#login:has(#gxWb:not([hidden]))>div{--more:0px}}   /* Welcome back: short card, no photo below it */
+</style>
+<style>
+/* table: same page colours as the menu after login (user, 2 Jan) */
+#login.login.at-table[style],#login.login.at-table .gx-card{background:#F5F6F9}
+#login.at-table .gx-fld input{background:#fff;border-color:#E0E4EB}
+#login.at-table .guest-heading i,#login.at-table .pull-bar:before{background:#D5DAE3}
 </style>
 </head><body>
 <header><div class="brand">ZEN MANALI · BY KEEKOO STAYS</div><h1 id="title">In-Room <em>Dining</em></h1><div class="chips"><span class="chip" id="roomTag"></span><span class="chip" id="eta">Delivered in ~30 min</span></div>
