@@ -452,7 +452,36 @@ a.gx-opt[aria-disabled]{opacity:.55}
 #login.login .gx-card{padding-top:36px}
 }
 @media(max-height:500px){#login .gx-trust{margin-top:8px}#login .gx-fld{margin-bottom:12px}#login .guest-heading{font-size:21px;margin-bottom:10px}}
-</style></head><body>
+</style><style>
+/* Two logins (user, 2 Jan 2027), TESTING site only. Table = restaurant photo with food, room = hotel photo. Same movement for both. */
+#login>div,#login .gx-wrap{position:relative}#login .gx-wrap{z-index:1}#login .gx-mtn{display:none}
+#login .gx-sub{display:block;margin:6px 0 0;font-style:normal;font-weight:600;font-size:15px;line-height:1.35;font-family:inherit;color:#fffaf1;text-shadow:0 2px 10px #000a}
+#login #gxPhoneF #gPhone{padding-left:86px}
+#login .gx-mailb,#login .gx-skip,#login #gSkip,#login #gRe{display:none!important}   /* testing: fixed OTP, so no resend, email or skip */
+#login.at-table .vista,#login.at-table .vista .view{background-color:#1d0f07}
+#login.at-table .vista .view{background-image:url(table-food.webp);background-position:50% 100%}
+#login.at-table .vista:after{background:linear-gradient(#1d0f07e0,#1d0f0799 29%,#1d0f0722 60%,#1d0f0711)}
+#login.at-table .gx-room{background:#1d0f07ba}
+#login.at-table .guest-heading,#login.at-table .gx-who b{color:#4a2412}
+#login.at-table #gGo,#login.at-table #gxWbGo{background:linear-gradient(110deg,#8a4620,#5a2a11)}
+#login.at-table .gx-fld:focus-within svg{color:#8a4620}
+@media(max-width:599px){
+/* the food stands on the card; pulling the card down brings the windows and lamps into view */
+#login.at-table .vista .view{translate:0 calc(var(--pull,0px) - var(--more) - 24px)}
+#login.at-table.pull-ease .vista .view{transition:translate .42s cubic-bezier(.22,.9,.3,1)}
+}
+</style>
+<style>
+#login #gxPhoneF .gx-cc{bottom:15px;line-height:24px}
+@media(max-height:700px) and (max-width:699px){#login #gxPhoneF .gx-cc{bottom:12px}}
+@media(max-width:599px){
+/* the whole hotel is in view; it comes closer while the card is pulled down */
+#login.at-room .vista .view{background-position:51% 0;background-repeat:no-repeat;background-size:auto max(calc(var(--land) + 36px + var(--pull,0px)),72vw)}
+#login.at-room.pull-ease .vista .view{transition:background-size .42s cubic-bezier(.22,.9,.3,1)}
+}
+@media(max-width:699px),(orientation:portrait){#login:has(#gxWb:not([hidden]))>div{--more:0px}}   /* Welcome back: short card, no photo below it */
+</style>
+</head><body>
 <header><div class="brand">ZEN MANALI · BY KEEKOO STAYS</div><h1 id="title">In-Room <em>Dining</em></h1><div class="chips"><span class="chip" id="roomTag"></span><span class="chip" id="eta">Delivered in ~30 min</span></div>
 <svg class="mtn" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46 L0 30 L48 12 L86 28 L132 4 L178 26 L214 14 L262 32 L306 8 L350 26 L400 16 L400 46Z" fill="rgba(255,255,255,.06)"/><path d="M0 46 L0 38 L60 24 L110 36 L170 20 L230 36 L290 22 L346 36 L400 28 L400 46Z" fill="rgba(200,161,90,.10)"/></svg></header>
 <div id="plan"></div>
@@ -547,11 +576,11 @@ function gFill(start,value){
  gDigits[Math.min(start+digits.length,5)].focus();
 }
 
-function otpMode(on){OTP=on;const v=$('#gVerify');v.hidden=!on;$('#login').classList.toggle('gx-otp',on);$('#gBack').style.display=$('#gRe').style.display=on?'block':'none';$('#gxMail').hidden=true;$('#gPick').hidden=true;$('#gGo').hidden=false;$('#fName').hidden=$('#fPhone').hidden=$('#wHelp').hidden=on;$('#gxTitle').textContent=on?'Verify':'Welcome';$('#gGo').textContent=on?'Verify OTP':'Continue';$('#gxSkipBox').hidden=true;$('#gxTries').textContent='';tries=5;gDigits.forEach(i=>i.value='');$('#gSub').textContent=on?"One quick step to confirm it's you":(isT()?'Sign in to order at your table.':'Sign in for room service.')}
+function otpMode(on){OTP=on;const v=$('#gVerify');v.hidden=!on;$('#login').classList.toggle('gx-otp',on);$('#gBack').style.display=$('#gRe').style.display=on?'block':'none';$('#gxMail').hidden=true;$('#gPick').hidden=true;$('#gGo').hidden=false;$('#fName').hidden=$('#fPhone').hidden=$('#wHelp').hidden=on;$('#gxTitle').textContent=on?'Verify':'Welcome';$('#gGo').textContent=on?'Verify OTP':'Continue';$('#gxSkipBox').hidden=true;$('#gxTries').textContent='';tries=5;gDigits.forEach(i=>i.value='');$('#gSub').textContent=on?"One quick step to confirm it's you":(isT()?'Order from your table':'Food, activities and heater for your stay')}
 function otpSend(mail){if(sending)return;const err=$('#gErr'),n=$('#gName').value.trim(),p=$('#gPhone').value.replace(/\D/g,'').slice(-10),w=WK={name:n,phone:p};err.textContent='';
  if(n.length<2){err.textContent='Please enter your name.';return}if(!/^[6-9]\d{9}$/.test(p)){err.textContent='Please enter a valid 10-digit mobile number.';return}
- otpMode(true);sending=true;const d=$('#gDestination');d.textContent=mail?'Sending OTP to '+mail+'…':'Sending OTP to the mobile number ending in '+p.slice(-4)+'…';gDigits[0].focus();
- (mail?run('planOtpMail',Object.assign({at:AT},w),mail):run('planOtpSend',Object.assign({at:AT},w))).then(r=>{if(WK!==w)return;if(r.off){login(w);return}d.textContent=mail?'Enter the six-digit OTP sent to '+mail+'. Please check the spam folder too.':'Enter the six-digit OTP sent by email to the mobile number ending in '+p.slice(-4)+'.'}).catch(e=>{if(WK===w&&OTP){d.textContent='';err.textContent=e.message;if(mail){$('#gxMail').hidden=false}}}).then(()=>{sending=false})}
+ otpMode(true);sending=true;const d=$('#gDestination');d.textContent=mail?'Sending OTP to '+mail+'…':'Checking the mobile number ending in '+p.slice(-4)+'…';gDigits[0].focus();
+ (mail?run('planOtpMail',Object.assign({at:AT},w),mail):run('planOtpSend',Object.assign({at:AT},w))).then(r=>{if(WK!==w)return;if(r.off){login(w);return}d.textContent=mail?'Enter the six-digit OTP sent to '+mail+'. Please check the spam folder too.':'Enter the 6-digit OTP for the mobile number ending in '+p.slice(-4)+'.'}).catch(e=>{if(WK===w&&OTP){d.textContent='';err.textContent=e.message;if(mail){$('#gxMail').hidden=false}}}).then(()=>{sending=false})}
 function otpCheck(){if(busy)return;const w=WK,err=$('#gErr'),b=$('#gGo'),c=gDigits.map(i=>i.value).join('');if(w.token){login(w);return}err.textContent='';if(c.length!==6){err.textContent='Please enter the 6-digit OTP.';return}
  busy=true;b.disabled=true;b.textContent='Checking…';run('planOtpVerify',Object.assign({at:AT,clock:CLOCK},w),c).then(r=>{busy=false;w.token=r.token;w.open=r.open;login(w)}).catch(e=>{busy=false;b.disabled=false;b.textContent='Verify OTP';err.textContent=e.message;if(!/wrong otp/i.test(e.message))return;
   const D=$('#gDigits');tries=Math.max(0,tries-1);$('#gxTries').textContent=tries?tries+(tries>1?' tries':' try')+' left':'';D.classList.remove('gx-shake');void D.offsetWidth;D.classList.add('gx-shake','gx-bad');setTimeout(()=>{D.classList.remove('gx-bad');gDigits.forEach(i=>i.value='');gDigits[0].focus()},900)})}
@@ -1098,4 +1127,4 @@ function clockMoved(again){
  const g=G;run('planRefresh',g).then(s=>{if(G!==g||!s||!s.ok)return;DAY='';ML='';refresh(s);draw()}).catch(()=>{if((again||0)<3)setTimeout(()=>clockMoved((again||0)+1),3000)});
  return true}
 </script>
-</body></html>
+<script>document.getElementById('login').classList.add(/^T\d/i.test(new URLSearchParams(location.search).get('room')||'')?'at-table':'at-room')</script></body></html>
